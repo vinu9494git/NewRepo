@@ -1,0 +1,39 @@
+pipeline {
+  agent any
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Check Node') {
+      steps {
+        sh 'node -v && npm -v'
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'npm test'
+      }
+    }
+
+    stage('Archive Artifact') {
+      steps {
+        sh 'tar -czf build-artifact.tar.gz package.json app.js app.test.js Jenkinsfile'
+        archiveArtifacts artifacts: 'build-artifact.tar.gz', fingerprint: true
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Build and tests passed!'
+    }
+    failure {
+      echo 'Build failed. Check console log.'
+    }
+  }
+}
